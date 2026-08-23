@@ -117,7 +117,7 @@ ${dietSkill}
 FITNESS AGENT RULES:
 ${fitnessSkill}
 ---
-Use these rules strictly when suggesting 'plan_changes' and formatting the output.\`;
+Use these rules strictly when suggesting 'plan_changes' and formatting the output.`;
 
     // ── Call Gemini ─────────────────────────────────────────────────────────
     const genAI = new GoogleGenerativeAI(apiKey);
