@@ -21,7 +21,7 @@ export default function LogPage() {
       <div className="space-y-4 pt-4">
         <h3 className="font-bold text-slate-800 text-lg ml-1">Quick Add</h3>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3" onClick={() => document.getElementById('voice-log-fab')?.click()}>
           <button className="flex flex-col items-center justify-center p-6 rounded-3xl bg-orange-50 border border-orange-100/60 hover:bg-orange-100/50 transition-colors">
             <Utensils className="w-8 h-8 text-orange-500 mb-3" />
             <span className="font-bold text-sm text-slate-800">Add Meal</span>
