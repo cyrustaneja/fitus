@@ -1,0 +1,28 @@
+{
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/coverage": true
+  },
+  "security.workspace.trust.enabled": true,
+  "security.workspace.trust.untrustedFiles": "prompt",
+  "npm.packageManager": "npm",
+  "npm.runScript": "prompt",
+  "terminal.integrated.env.osx": {
+    "NPM_CONFIG_IGNORE_SCRIPTS": "true"
+  },
+  "terminal.integrated.env.linux": {
+    "NPM_CONFIG_IGNORE_SCRIPTS": "true"
+  }
+}
