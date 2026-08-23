@@ -236,12 +236,6 @@ Use these rules strictly when suggesting 'plan_changes' and formatting the outpu
     };
 
     // ── Write to Supabase ───────────────────────────────────────────────────
-    const { createClient } = require('@supabase/supabase-js');
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { persistSession: false } }
-    );
 
     const logDate = new Date().toISOString().split('T')[0];
     const totalCalories = sanitizedFood.reduce((sum, item) => sum + (item.calories || 0), 0);
