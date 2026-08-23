@@ -42,6 +42,7 @@
     "@google/genai": true,
     "@sentry/cli": true,
     "esbuild": true,
-    "protobufjs": true
+    "protobufjs": true,
+    "sharp": true
   }
 }
