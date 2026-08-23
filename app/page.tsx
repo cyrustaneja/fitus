@@ -26,6 +26,7 @@ export default function DashboardPage() {
   const [userName, setUserName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const [dietContext, setDietContext] = useState('Home');
   const [workoutContext, setWorkoutContext] = useState('Gym');
@@ -64,18 +65,22 @@ export default function DashboardPage() {
 
   async function generatePlan() {
     setIsGenerating(true);
+    setError(null);
     try {
       const res = await fetch('/api/agent-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dietContext, workoutContext }),
       });
+      const data = await res.json();
       if (res.ok) {
-        const data = await res.json();
         setPlan(data);
+      } else {
+        throw new Error(data.error || 'Failed to generate plan.');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setError(e.message || 'Network error.');
     } finally {
       setIsGenerating(false);
     }
@@ -174,6 +179,16 @@ export default function DashboardPage() {
         <div className="flex flex-col items-center justify-center py-20 text-emerald-600 gap-3">
           <Loader2 className="w-8 h-8 animate-spin" />
           <p className="font-bold text-sm animate-pulse">Agents are calculating your protocol...</p>
+        </div>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center py-20 text-red-500 gap-3">
+          <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+            <span className="text-2xl">⚠️</span>
+          </div>
+          <p className="font-bold text-sm text-center px-4">Agent failed: {error}</p>
+          <button onClick={generatePlan} className="mt-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg transition-colors">
+            Try Again
+          </button>
         </div>
       ) : plan ? (
         <div className="space-y-4">

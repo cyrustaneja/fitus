@@ -120,8 +120,18 @@ ${fitnessSkill}
 `;
 
     const result = await model.generateContent(prompt);
-    const responseText = result.response.text();
-    const parsedData = JSON.parse(responseText);
+    let responseText = result.response.text();
+    
+    // Strip markdown formatting if Gemini included it despite responseMimeType
+    responseText = responseText.replace(/```json/gi, '').replace(/```/g, '').trim();
+    
+    let parsedData;
+    try {
+      parsedData = JSON.parse(responseText);
+    } catch (e) {
+      console.error('[agent-plan] JSON Parse Error. Raw response:', responseText);
+      return NextResponse.json({ error: 'AI returned invalid JSON.' }, { status: 500 });
+    }
 
     return NextResponse.json(parsedData);
 
