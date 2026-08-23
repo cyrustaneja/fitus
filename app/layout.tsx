@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import BottomNav from '@/components/BottomNav';
 import VoiceLogger from '@/components/VoiceLogger';
 
 // ─── Viewport (Next.js 15: separated from Metadata) ──────────────────────────
@@ -47,10 +48,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <main className="app-container pt-8">
+        <main className="app-container pt-4 pb-24">
           {children}
         </main>
-        <VoiceLogger />
+        <BottomNav />
       </body>
     </html>
   );

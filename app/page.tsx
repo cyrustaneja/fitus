@@ -6,10 +6,11 @@ import { supabase } from '@/lib/db/supabaseClient';
 import { Bot, Dumbbell, Utensils, MessageSquare, ChevronDown, Activity, Send } from 'lucide-react';
 
 export default function DashboardPage() {
-  const [userName, setUserName] = useState('Sarah');
-  const [currentWeight, setCurrentWeight] = useState(68);
-  const [targetWeight, setTargetWeight] = useState(60);
+  const [userName, setUserName] = useState('');
+  const [currentWeight, setCurrentWeight] = useState(0);
+  const [targetWeight, setTargetWeight] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [streak, setStreak] = useState(0);
   
   // Context States
   const [dietContext, setDietContext] = useState('home');
