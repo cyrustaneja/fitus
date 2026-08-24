@@ -125,12 +125,13 @@ export default function DashboardPage() {
     const radius = size / 2 - 4;
     const circumference = radius * 2 * Math.PI;
     const offset = circumference - (value / max) * circumference;
+    const colorClass = color === 'emerald' ? 'stroke-emerald-500' : color === 'blue' ? 'stroke-blue-500' : 'stroke-amber-500';
     return (
       <div className="flex flex-col items-center">
         <div className="relative" style={{ width: size, height: size }}>
           <svg className="transform -rotate-90 w-full h-full">
             <circle cx={size/2} cy={size/2} r={radius} className="stroke-slate-100" strokeWidth="6" fill="transparent" />
-            <circle cx={size/2} cy={size/2} r={radius} className={`stroke-${color}-500 transition-all duration-1000 ease-out`} strokeWidth="6" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" fill="transparent" />
+            <circle cx={size/2} cy={size/2} r={radius} className={`${colorClass} transition-all duration-1000 ease-out`} strokeWidth="6" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" fill="transparent" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center flex-col">
             <span className="text-xs font-black text-slate-800">{value}</span>
