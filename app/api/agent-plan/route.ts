@@ -133,7 +133,7 @@ ${fitnessSkill}
       return NextResponse.json({ error: 'AI returned invalid JSON.' }, { status: 500 });
     }
 
-    return NextResponse.json(parsedData);
+    return NextResponse.json({ ...parsedData, macros });
 
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unexpected error.';
