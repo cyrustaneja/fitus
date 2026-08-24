@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import { extractUserId } from '@/lib/security/rateLimiter';
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
@@ -42,13 +42,62 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-3.6-flash' });
+    
+    // We use Structured JSON Output so the frontend can automatically update the plan
+    const model = genAI.getGenerativeModel({ 
+      model: 'gemini-3.6-flash',
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: SchemaType.OBJECT,
+          properties: {
+            reply: { type: SchemaType.STRING, description: "Your conversational response to the user." },
+            updated_diet_plan: {
+              type: SchemaType.ARRAY,
+              description: "Only include this if the user asked to change their diet plan. Returns the fully updated array of meals.",
+              items: {
+                type: SchemaType.OBJECT,
+                properties: {
+                  time: { type: SchemaType.STRING },
+                  meal_name: { type: SchemaType.STRING },
+                  description: { type: SchemaType.STRING }
+                },
+                required: ["time", "meal_name", "description"]
+              }
+            },
+            updated_workout_plan: {
+              type: SchemaType.OBJECT,
+              description: "Only include this if the user asked to change their workout plan. Returns the fully updated workout object.",
+              properties: {
+                title: { type: SchemaType.STRING },
+                exercises: {
+                  type: SchemaType.ARRAY,
+                  items: {
+                    type: SchemaType.OBJECT,
+                    properties: {
+                      name: { type: SchemaType.STRING },
+                      details: { type: SchemaType.STRING },
+                      video_search_query: { type: SchemaType.STRING }
+                    },
+                    required: ["name", "details", "video_search_query"]
+                  }
+                }
+              },
+              required: ["title", "exercises"]
+            }
+          },
+          required: ["reply"]
+        }
+      }
+    });
 
     const prompt = `
 You are the strict FitUs AI Coach (handling both Diet and Fitness).
 User Profile: Age ${profile?.age}, Weight ${profile?.current_weight_kg}kg.
-The user is asking a question about their diet or workout.
-Answer concisely and strictly, enforcing macro discipline and healthy habits.
+Current Plan: ${JSON.stringify(body.current_plan || {})}
+
+The user is talking to you. If they ask a question, answer concisely.
+If they ask to CHANGE or SWAP a meal/exercise, YOU MUST return the FULL updated_diet_plan or updated_workout_plan array along with your reply! Keep the macros strict.
 
 Diet Agent Rules:
 ${dietSkill}
@@ -60,7 +109,18 @@ User Message: "${body.message}"
 `;
 
     const result = await model.generateContent(prompt);
-    return NextResponse.json({ reply: result.response.text() });
+    let parsed = null;
+    
+    try {
+      let text = result.response.text();
+      text = text.replace(/```json\s*/g, '').replace(/```/g, '').trim();
+      parsed = JSON.parse(text);
+    } catch (e) {
+      console.error('Failed to parse Chat AI response:', e);
+      return NextResponse.json({ error: 'AI returned invalid structure.' }, { status: 500 });
+    }
+
+    return NextResponse.json(parsed);
 
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unexpected error.';

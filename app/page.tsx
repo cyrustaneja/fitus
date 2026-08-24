@@ -119,11 +119,21 @@ export default function DashboardPage() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userText }),
+        body: JSON.stringify({ message: userText, current_plan: plan }),
       });
       if (res.ok) {
         const data = await res.json();
         setChatHistory(prev => [...prev, { role: 'agent', text: data.reply }]);
+        
+        // If the AI decided to modify the plan, update the UI and Cache instantly
+        if (data.updated_diet_plan || data.updated_workout_plan) {
+          const newPlan = { ...plan };
+          if (data.updated_diet_plan) newPlan.diet_plan = data.updated_diet_plan;
+          if (data.updated_workout_plan) newPlan.workout_plan = data.updated_workout_plan;
+          
+          setPlan(newPlan as any);
+          sessionStorage.setItem('fitus_plan', JSON.stringify(newPlan));
+        }
       }
     } catch (err) {
       console.error(err);
