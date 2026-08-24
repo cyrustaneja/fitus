@@ -89,9 +89,10 @@ export async function POST(req: NextRequest) {
                     type: SchemaType.OBJECT,
                     properties: {
                       name: { type: SchemaType.STRING },
-                      details: { type: SchemaType.STRING, description: "Sets, reps, or duration." }
+                      details: { type: SchemaType.STRING, description: "Sets, reps, or duration." },
+                      video_search_query: { type: SchemaType.STRING, description: "A highly specific YouTube search query to find a tutorial for this exercise, e.g., 'how to do barbell squat proper form'" }
                     },
-                    required: ["name", "details"]
+                    required: ["name", "details", "video_search_query"]
                   }
                 }
               },

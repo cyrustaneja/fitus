@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, PlusCircle, Activity } from 'lucide-react';
+import { Compass, PlusCircle, Activity, User } from 'lucide-react';
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -16,6 +16,7 @@ export default function BottomNav() {
     { name: 'Journey', href: '/', icon: Compass },
     { name: 'Log', href: '/log', icon: PlusCircle },
     { name: 'Progress', href: '/progress', icon: Activity },
+    { name: 'Profile', href: '/profile', icon: User },
   ];
 
   return (

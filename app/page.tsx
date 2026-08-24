@@ -13,7 +13,7 @@ interface DietItem {
 
 interface WorkoutPlan {
   title: string;
-  exercises: { name: string; details: string }[];
+  exercises: { name: string; details: string; video_search_query?: string }[];
 }
 
 interface Macros {
@@ -64,7 +64,16 @@ export default function DashboardPage() {
 
         if (parsed?.name) setUserName(parsed.name);
         setIsLoading(false);
-        generatePlan();
+        
+        const cachedPlan = sessionStorage.getItem('fitus_plan');
+        const cachedDate = sessionStorage.getItem('fitus_plan_date');
+        const today = new Date().toDateString();
+        
+        if (cachedPlan && cachedDate === today) {
+          setPlan(JSON.parse(cachedPlan));
+        } else {
+          generatePlan();
+        }
       } else {
         router.push('/login');
       }
@@ -84,6 +93,8 @@ export default function DashboardPage() {
       const data = await res.json();
       if (res.ok) {
         setPlan(data);
+        sessionStorage.setItem('fitus_plan', JSON.stringify(data));
+        sessionStorage.setItem('fitus_plan_date', new Date().toDateString());
       } else {
         throw new Error(data.error || 'Failed to generate plan.');
       }
@@ -315,12 +326,28 @@ export default function DashboardPage() {
                 </div>
               </button>
               
-              <div className={`transition-all duration-500 ease-in-out overflow-hidden ${workoutExpanded ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                <div className="px-6 pb-6 pt-2 space-y-3">
+              <div className={`transition-all duration-500 ease-in-out overflow-hidden ${workoutExpanded ? 'max-h-[2500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                <div className="px-6 pb-6 pt-2 space-y-4">
                   {plan.workout_plan.exercises.map((ex, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100/50">
-                      <span className="text-sm font-bold text-slate-800">{ex.name}</span>
-                      <span className="text-xs font-black text-indigo-600 bg-indigo-100/50 px-2 py-1 rounded-md">{ex.details}</span>
+                    <div key={idx} className="flex flex-col p-4 bg-slate-50 rounded-2xl border border-slate-100/50 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-800">{ex.name}</span>
+                        <span className="text-xs font-black text-indigo-600 bg-indigo-100/50 px-2 py-1 rounded-md">{ex.details}</span>
+                      </div>
+                      
+                      {ex.video_search_query && (
+                        <div className="w-full aspect-video bg-slate-200 rounded-xl overflow-hidden shadow-inner">
+                          <iframe 
+                            width="100%" 
+                            height="100%" 
+                            src={`https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(ex.video_search_query)}`}
+                            frameBorder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowFullScreen
+                            className="w-full h-full"
+                          ></iframe>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
